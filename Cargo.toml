@@ -1,0 +1,42 @@
+[package]
+name = "windivert"
+version = "2.2.0"
+edition = "2021"
+description = "A faithful, idiomatic Rust reimplementation of the WinDivert user-mode DLL (libwindivert)."
+license = "LGPL-3.0-or-later OR GPL-2.0-or-later"
+build = "build.rs"
+
+# Produce both:
+#   * cdylib -> WinDivert.dll (drop-in replacement, exports the C ABI)
+#   * rlib   -> usable as a normal Rust dependency and unit-testable on any host
+[lib]
+name = "WinDivert"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+
+# Win32 bindings are only required on Windows targets. Gating them this way
+# lets the entire platform-independent core (filter engine, checksums, hashing,
+# packet/address parsing) build and `cargo test` on a non-Windows host.
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.59"
+features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Threading",
+    "Win32_System_Services",
+    "Win32_System_Registry",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_System_Memory",
+    "Win32_Security",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
